@@ -127,14 +127,14 @@ gameClass.prototype.dropBlocks = function(callback){
 	}
 
 	// drop them by reducing the offset at an accelerating rate
-	var interval = setInterval(function(){
+	this.dropInterval = setInterval(function(){
 		for(n = 0; n < me.blocks.length; n++){
 			me.blocks[n].offset.y += increment;
 		}
 		tally += increment;
 		increment *= 1.5;
 		if(tally >= 1){
-			clearInterval(interval);
+			clearInterval(me.dropInterval);
 			for(n = 0; n < me.blocks.length; n++){
 				me.blocks[n].offset.y -= tally;
 				me.blocks[n].offset.y ++;
@@ -1025,6 +1025,10 @@ function drawBottomBar(){
 }
 
 function endGame(){
+	// stop everything that would take us back into the game
+	clearInterval(game.dropInterval);
+	player.stop();
+
 	game.buttonList.removeArea('exit');
 	game.state = 'menu';
 	game.currentMenu = 'main';

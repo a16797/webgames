@@ -44,7 +44,7 @@ playerClass.prototype.launchBalls = function(){
 		ball.moving = true;
 		// stop after looping through all the balls
 		if(idx < this.game.balls.length){
-			setTimeout(function(){launch.call(me);}, this.launchFrequency);
+			this.launchTimeout = setTimeout(function(){launch.call(me);}, this.launchFrequency);
 		}
 	};
 	launch.call(this);
@@ -66,9 +66,7 @@ playerClass.prototype.takeTurn = function(){
 		}
 
 		if(mouseState == 1){
-			game.canvas.removeEventListener('mousemove', handleMouseTargeting);
-			game.canvas.removeEventListener('mouseup', handleMouseUp);
-			game.canvas.removeEventListener('mousedown', handleMouseDown);
+			me.stopAiming();
 			me.angle = rel_ang(me.x, game.gridSize.y * game.gridScale, e.offsetX, e.offsetY);
 			me.scrubAimingAngle();
 			me.fire();
@@ -76,9 +74,21 @@ playerClass.prototype.takeTurn = function(){
 		mouseState = 0;
 	};
 
+	this.stopAiming = function(){
+		game.canvas.removeEventListener('mousemove', handleMouseTargeting);
+		game.canvas.removeEventListener('mouseup', handleMouseUp);
+		game.canvas.removeEventListener('mousedown', handleMouseDown);
+	};
+
 	game.canvas.addEventListener('mousemove', handleMouseTargeting);
 	game.canvas.addEventListener('mousedown', handleMouseDown);
 	game.canvas.addEventListener('mouseup', handleMouseUp);
+};
+
+// cancel whatever the player is doing, for when the game is exited
+playerClass.prototype.stop = function(){
+	clearTimeout(this.launchTimeout);
+	this.stopAiming();
 };
 
 playerClass.prototype.aim = function(targetX, targetY){
